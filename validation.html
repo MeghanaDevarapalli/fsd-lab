@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Validation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#eaf2f8;margin:0;color:#1f2937}
+header{text-align:center;background:#1f3a5f;color:white;padding:10px}
+nav{text-align:center}
+nav a{margin:0 8px;color:#1f3a5f}
+main{padding:10px}
+form{max-width:400px;margin:30px auto;background:white;padding:20px}
+input,select,textarea,button{width:100%;padding:10px;margin:5px 0}
+main h2,label{color:#1f3a5f}
+input,select,textarea{background:#f8fbff;border:1px solid #94a3b8;border-radius:6px;color:#1f2937}
+input:focus,select:focus,textarea:focus{border-color:#2563eb;outline:2px solid #bfdbfe}
+button{background:#2563eb;color:white;border:0;border-radius:6px;cursor:pointer}
+button:hover{background:#1d4ed8}
+#error{color:red}
+table{max-width:400px;width:100%;margin:0 auto 30px;border-collapse:collapse;background:white}
+.table-container{max-width:100%;overflow-x:auto}
+#registered-students-table{max-width:none;min-width:850px;margin:0}
+caption{caption-side:top;padding:10px;font-weight:bold;color:#1f3a5f}
+th,td{border:1px solid #bfdbfe;padding:10px;text-align:left}
+th{background:#2563eb;color:white}
+tbody tr:nth-child(even){background:#eff6ff}
+tbody tr:hover{background:#dbeafe}
+footer{text-align:center;padding:16px}
+@media(max-width:600px){form{margin:10px}}
+</style>
+</head>
+
+<body>
+<header><h1>Student Form</h1></header>
+<nav class="flex flex-wrap justify-center gap-4 p-2" aria-label="Main navigation">
+<a href="Registration.html">Registration</a>
+<a href="validation.html">Validation</a>
+<a href="Survey.html">Survey</a>
+</nav>
+<main>
+<form id="form">
+<h2>Form Validation</h2>
+
+<label for="name">Name</label>
+<input id="name" required pattern="[A-Za-z ]{3,50}">
+<label for="email">Email</label>
+<input id="email" type="email" required>
+<label for="mobile">Mobile Number</label>
+<input id="mobile" type="tel" required pattern="[0-9]{10}" maxlength="10">
+<label for="dob">Date of Birth</label>
+<input id="dob" type="date" required>
+<label for="gender">Gender</label>
+<select id="gender" required>
+<option value="">Select Gender</option>
+<option>Female</option>
+<option>Male</option>
+<option>Other</option>
+<option>Prefer not to say</option>
+</select>
+<label for="address">Address</label>
+<textarea id="address" required></textarea>
+<label for="pass">Password</label>
+<input id="pass" type="password" required minlength="8">
+
+<button type="submit">Submit</button>
+<p id="error"></p>
+</form>
+<section aria-labelledby="registered-students-title">
+<h2 id="registered-students-title">Registered Students</h2>
+<div class="table-container">
+<table id="registered-students-table">
+<caption>Student Details</caption>
+<thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Date of Birth</th><th>Gender</th><th>Address</th><th>Course</th></tr></thead>
+<tbody id="registered-students"></tbody>
+</table>
+</div>
+</section>
+</main>
+<footer><p>Student Validation Form</p></footer>
+
+<script>
+const registeredStudentsKey="registeredStudents";
+
+function renderRegisteredStudents(){
+const students=JSON.parse(localStorage.getItem(registeredStudentsKey)||"[]");
+const body=document.getElementById("registered-students");
+body.replaceChildren();
+
+if(students.length===0){
+const row=body.insertRow();
+const cell=row.insertCell();
+cell.colSpan=7;
+cell.textContent="No students registered yet.";
+return;
+}
+
+students.forEach(student=>{
+const row=body.insertRow();
+[student.name,student.email,student.mobile,student.dob,student.gender,student.address,student.course]
+.forEach(value=>{
+const cell=row.insertCell();
+cell.textContent=value||"";
+});
+});
+}
+
+renderRegisteredStudents();
+
+document.getElementById("form").onsubmit=event=>{
+event.preventDefault();
+
+let n=document.getElementById("name").value,
+emailValue=document.getElementById("email").value,
+m=document.getElementById("mobile").value,
+p=document.getElementById("pass").value,
+d=document.getElementById("dob").value,
+g=document.getElementById("gender").value,
+a=document.getElementById("address").value;
+
+let errorMessage=document.getElementById("error");
+if(!n) errorMessage.textContent="Name required";
+else if(!emailValue.includes("@")) errorMessage.textContent="Invalid email";
+else if(m.length!=10) errorMessage.textContent="Enter 10 digit mobile";
+else if(!d) errorMessage.textContent="Date of birth required";
+else if(!g) errorMessage.textContent="Gender required";
+else if(!a.trim()) errorMessage.textContent="Address required";
+else if(p.length<8) errorMessage.textContent="Password must be 8 characters";
+else errorMessage.textContent="Form submitted successfully";
+
+console.log("Validation completed");
+};
+</script>
+
+</body>
+</html>
